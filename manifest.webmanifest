@@ -1,0 +1,30 @@
+{
+ "id": "./",
+ "name": "ค่าไฟคอมและจัดสเปค",
+ "short_name": "ค่าไฟคอม",
+ "lang": "th",
+ "description": "คำนวณค่าไฟคอมและจัดสเปคคอมประกอบ พร้อมราคาอุปกรณ์มือหนึ่งและมือสอง และเช็คว่าใส่ด้วยกันได้ไหม",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1537c8",
+ "theme_color": "#1537c8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

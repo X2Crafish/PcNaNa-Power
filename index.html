@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ค่าไฟคอมและจัดสเปค</title>
+<meta name="claude:search" content="แอปคำนวณค่าไฟคอม จัดสเปคคอมประกอบ และดูราคาอุปกรณ์มือหนึ่งและมือสองเป็นเงินบาท มีทั้งรุ่นใหม่และรุ่นเก่า พร้อมเช็คว่าใส่ด้วยกันได้ไหม PC electricity cost calculator, PC part picker, Thai price list. A cobalt blue page drawn like a circuit board: trace width shows where the money goes, and a tappable motherboard fills in as parts are chosen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ค่าไฟคอม"><meta name="theme-color" content="#1537c8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* แผงวงจรสีน้ำเงิน: mask = พื้นแผง, trace = ลายทองแดงใต้สี, gold = ทองแดงที่เปิดผิว ใช้กับจุดที่แพงสุดเท่านั้น */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#11131c,#eef0f6);--mut:light-dark(#575b6b,#a6abbd);--line:light-dark(#d9dbe3,#363944);--field:light-dark(#f2f3f6,#20222a);--mask:light-dark(#1537c8,#0f2a9e);--mask2:light-dark(#0f2ba6,#0b2080);--trace:light-dark(#8ea4ff,#7f96f5);--gold:#ffc24a;--act:light-dark(#1537c8,#9db0ff);--actink:light-dark(#fff,#0c1a5c);--bad:light-dark(#c3221b,#ff8a80);--ok:light-dark(#0c6b45,#6fd6a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:72px 0 90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",Loma,Thonburi,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.n{font-family:"Bai Jamjuree","IBM Plex Sans Thai","Noto Sans Thai",Loma,Thonburi,sans-serif;font-weight:700;margin:0}
+h1{font-size:22px;line-height:1.35}h2{font-size:clamp(23px,3.4vw,30px);line-height:1.3}p{margin:0}
+.band{padding:clamp(24px,4vw,48px) max(4.5vw,16px)}.in{max-width:1160px;margin:auto}.mask{background:var(--mask);color:#fff}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--act)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px #11131c}
+.btn{min-height:46px;padding:8px 18px;border:0;border-radius:6px;background:var(--act);color:var(--actink);font-weight:600}
+.btn.alt{background:none;color:inherit;border:1.5px solid var(--line)}.btn.sm{min-height:44px;padding:6px 12px}
+small,.hint{font-size:14px;color:var(--mut);line-height:1.5}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tabs{position:fixed;inset:auto 0 0;z-index:9;background:var(--bg);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom,0px)}
+#tabs .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px}
+#tabs button{background:none;border:0;min-height:60px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;line-height:1.3;color:var(--mut);position:relative}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#tabs button[aria-pressed=true]{color:var(--act)}#tabs button[aria-pressed=true]::before{content:"";position:absolute;inset:0 22% auto;height:3px;background:var(--act)}
+#tabs i{position:absolute;top:5px;left:calc(50% + 7px);font:700 12px/18px "Bai Jamjuree",sans-serif;min-width:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:#11131c}
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){#tabs{position:sticky;inset:0 0 auto;background:var(--mask2);border:0;color:#fff;padding:0 max(4.5vw,16px)}#tabs .in{max-width:1160px;display:flex;gap:4px}#tabs button{color:#fff;display:flex;font-size:16px;min-height:54px;padding:6px 18px;gap:9px}#tabs button[aria-pressed=true]{color:#fff;background:var(--mask)}#tabs button[aria-pressed=true]::before{background:var(--gold);inset:auto 0 0}#tabs i{position:static}body{padding-bottom:0}}
+</style>
+<nav id="tabs" aria-label="หน้า"><div class="in">
+<button type="button" data-view="cost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3"/></svg>ค่าไฟ</button>
+<button type="button" data-view="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>จัดสเปค</button>
+<button type="button" data-view="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h8l10 10-7 7L3 11zM7.5 8.5h.01"/></svg>ราคาอุปกรณ์<i id="newn" hidden></i></button>
+<button type="button" data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>ที่บันทึก</button>
+</div></nav>
+
+<main>
+<!-- ================= ค่าไฟ ================= -->
+<style>
+#top{padding-bottom:0}#top .in{display:grid;gap:14px 56px}
+#top .big{font-size:clamp(60px,17vw,112px);line-height:1;letter-spacing:-.02em;display:flex;align-items:flex-end;gap:12px}
+#top .big span+span{font:500 16px/1.4 "IBM Plex Sans Thai",Loma,sans-serif;letter-spacing:0;padding-bottom:6px}
+#sum{max-width:46ch;color:#e3e8ff}
+#modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -4px}
+#modes button{border:0;background:none;color:#fff;padding:8px 2px 10px;min-height:62px;text-align:center;font-size:13px;line-height:1.35;border-bottom:3px solid var(--trace)}
+#modes b{display:block;font:700 17px/1.3 "Bai Jamjuree",sans-serif}#modes button[aria-pressed=true]{background:var(--mask2);border-color:var(--gold)}
+#wire{display:block;width:100%;margin-top:6px}
+#wire text{fill:#fff;font:500 15px "IBM Plex Sans Thai",Loma,sans-serif}#wire .v{font:700 19px "Bai Jamjuree",Loma,sans-serif}
+#wire .t{fill:none;stroke:var(--trace);stroke-linejoin:round}#wire .hot .t{stroke:var(--gold)}
+#wire .c{fill:none;stroke:var(--mask);stroke-width:2;stroke-dasharray:3 19;stroke-linecap:round;animation:cur 1.6s linear infinite}@keyframes cur{to{stroke-dashoffset:-22}}
+#wire .pad{fill:var(--mask);stroke:var(--trace);stroke-width:4}#wire .hot .pad{stroke:var(--gold)}
+#wire .g{fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+@media(min-width:900px){#top{padding-top:36px}#top .in{grid-template-columns:1fr 1.15fr}#wire{grid-column:2;grid-row:1/span 4}#top .in>div{align-self:end}#modes{margin-bottom:34px}}
+</style>
+<div id="v-cost">
+<header id="top" class="band mask"><div class="in">
+  <div><h1>ค่าไฟคอมต่อเดือน</h1><div class="big n"><span id="baht">0</span><span>บาท<br><span id="year"></span></span></div></div>
+  <p id="sum"></p>
+  <div id="modes" role="group" aria-label="ดูทั้งเดือนหรือแต่ละโหมด"></div>
+  <svg id="wire" role="img" aria-label="ลายวงจรแสดงว่าเงินค่าไฟไปอยู่ที่ชิ้นไหน เส้นหนาคือใช้มาก"></svg>
+</div></header>
+
+<style>
+#form .in{display:grid;gap:44px 64px}
+@media(min-width:900px){#form .in{grid-template-columns:1fr 1fr}#form section:first-child{grid-row:span 2}}
+#form section>*+*{margin-top:18px}.g18{display:grid;gap:18px}
+.f{display:grid;gap:6px}.f>label,.lb{font-weight:500}
+select,input[type=number],input[type=text],input[type=search]{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);font-size:16px}
+.pickb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;min-height:62px;padding:8px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);text-align:left;line-height:1.4}
+.pickb strong{overflow-wrap:anywhere}.pickb small{grid-column:1}.pickb u{grid-row:1/span 2;grid-column:2;text-decoration:none;font-weight:600;color:var(--act)}
+.seg{display:flex;border:1.5px solid var(--act);border-radius:6px;overflow:hidden}
+.seg label{flex:1;display:grid;place-items:center;min-height:46px;padding:6px 4px;text-align:center;line-height:1.3;font-weight:500;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg label:has(:checked){background:var(--act);color:var(--actink)}
+.seg label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:-4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.st{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0}
+.st div{display:flex;align-items:center}.st output{width:36px;text-align:center;font:700 19px "Bai Jamjuree",sans-serif}
+.st button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);font-size:22px;line-height:1}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.sl output{font:700 18px "Bai Jamjuree",sans-serif}
+.sl input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--act)}
+#day{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--field)}#day i{display:grid;place-items:center;font:600 13px/1 "IBM Plex Sans Thai",sans-serif;overflow:hidden;white-space:nowrap}
+#day .g{background:var(--mask);color:#fff}#day .h{background:#0a1646;color:#fff}#day .l{background:var(--trace);color:#0c1a5c}#day .r{color:var(--mut)}
+#tips p{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+#tips b{font:700 22px/1.2 "Bai Jamjuree",sans-serif;white-space:nowrap;text-align:right}#tips b small{font:400 14px "IBM Plex Sans Thai",sans-serif}
+</style>
+<div id="form" class="band"><div class="in">
+  <section>
+    <div><h2>สเปคเครื่อง</h2><span class="hint">เปิดมาเป็นสเปคตัวอย่าง เปลี่ยนเป็นเครื่องของคุณได้เลย</span></div>
+    <div class="seg"><label><input type="radio" name="kind" id="kind-pc" value="pc">คอมตั้งโต๊ะ</label><label><input type="radio" name="kind" id="kind-nb" value="nb">โน้ตบุ๊ก</label></div>
+    <div id="pcbox" class="g18">
+      <div class="f"><span class="lb">CPU</span><button type="button" class="pickb" id="cpu" data-model="cpu"></button><input type="number" id="cpuW" inputmode="numeric" min="1" max="600" aria-label="วัตต์ CPU ตอนใช้งานหนัก" placeholder="วัตต์ตอนใช้งานหนัก"></div>
+      <div class="f"><span class="lb">การ์ดจอ</span><button type="button" class="pickb" id="gpu" data-model="gpu"></button><input type="number" id="gpuW" inputmode="numeric" min="0" max="1000" aria-label="วัตต์การ์ดจอ" placeholder="วัตต์สูงสุดของการ์ดจอ (TGP)"></div>
+      <div class="f"><label for="psu">เพาเวอร์ซัพพลาย</label><select id="psu"></select></div>
+      <div id="steps"></div>
+      <div class="f"><label for="cool">ชุดระบายความร้อน CPU</label><select id="cool"><option value="0">พัดลม</option><option value="1">ชุดน้ำปิด (AIO)</option></select></div>
+    </div>
+    <div id="nbbox" class="f"><label for="nb">ประเภทโน้ตบุ๊ก</label><select id="nb"></select></div>
+    <div class="two" style="grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)"><div class="f"><label for="mon">จอภาพ</label><select id="mon"></select></div><div class="f"><label for="monN">จำนวนจอ</label><select id="monN"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+  </section>
+  <section>
+    <h2>ใช้งานวันละกี่ชั่วโมง</h2>
+    <div id="day" aria-hidden="true"></div>
+    <div class="sl"><label for="hg">เล่นเกม</label><output id="hg-o"></output><input type="range" id="hg" min="0" max="24" step="0.5"></div>
+    <div class="sl"><label for="hl">ทำงานทั่วไป ดูเว็บ ดูหนัง</label><output id="hl-o"></output><input type="range" id="hl" min="0" max="24" step="0.5"></div>
+    <div class="sl"><label for="hh">งานหนัก เรนเดอร์ ตัดต่อ</label><output id="hh-o"></output><input type="range" id="hh" min="0" max="24" step="0.5"></div>
+    <div class="sl"><label for="days">ใช้เดือนละกี่วัน</label><output id="days-o"></output><input type="range" id="days" min="1" max="30" step="1"></div>
+    <div class="f"><label for="rest">เวลาที่เหลือ เครื่องอยู่ในสถานะไหน</label><select id="rest"><option value="off">ปิดเครื่อง (ยังเสียบปลั๊ก)</option><option value="sleep">Sleep</option><option value="idle">เปิดทิ้งไว้ จอดับ</option><option value="unplug">ปิดสวิตช์ปลั๊ก</option></select></div>
+  </section>
+  <section>
+    <h2>อัตราค่าไฟ</h2>
+    <div class="seg"><label><input type="radio" name="tar" id="tar-home" value="home">ไฟบ้าน ขั้นบันได</label><label><input type="radio" name="tar" id="tar-flat" value="flat">หอ คอนโด เหมาหน่วย</label></div>
+    <div id="homebox" class="g18">
+      <div class="f"><label for="base">ส่วนอื่นของบ้านใช้ไฟเดือนละกี่หน่วย</label><input type="number" id="base" inputmode="numeric" min="0" max="20000"><span class="hint">ดูจำนวนหน่วยได้จากบิล ไม่ต้องรวมคอม ยิ่งบ้านใช้เยอะ คอมยิ่งตกขั้นที่แพงขึ้น</span></div>
+      <div class="f"><label for="cls">ประเภทผู้ใช้ไฟ</label><select id="cls"><option value="2">ใช้เกิน 150 หน่วยต่อเดือน (1.2 / 1.1.2)</option><option value="1">ใช้ไม่เกิน 150 หน่วย มิเตอร์ 5 แอมป์ (1.1 / 1.1.1)</option></select></div>
+      <div class="two"><div class="f"><label for="ft">ค่า Ft (สตางค์/หน่วย)</label><input type="number" id="ft" inputmode="decimal" step="0.01"></div><div class="f"><label for="vat">VAT (%)</label><input type="number" id="vat" inputmode="decimal" step="0.1" min="0" max="30"></div></div>
+    </div>
+    <div id="flatbox" class="f"><label for="flat">ราคาต่อหน่วย (บาท)</label><input type="number" id="flat" inputmode="decimal" step="0.1" min="0" max="50"></div>
+    <p class="hint" id="rate"></p>
+  </section>
+</div></div>
+<div class="band" style="background:var(--field)"><div class="in"><h2>ลดตรงไหนคุ้มสุด</h2><div id="tips"></div></div></div>
+</div>
+
+<!-- ================= จัดสเปค ================= -->
+<style>
+#btop{padding-bottom:20px}#btop .in{display:grid;gap:12px 56px}
+#btop .big{font-size:clamp(46px,13vw,84px);line-height:1.05;letter-spacing:-.02em;display:flex;align-items:flex-end;gap:10px}#btop .big small{font:500 16px/1.4 "IBM Plex Sans Thai",sans-serif;color:#fff;padding-bottom:8px;letter-spacing:0}
+#bstat{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin:0;gap:10px}#bstat dt{font-size:13px;line-height:1.4;color:#e3e8ff}#bstat dd{margin:0;white-space:nowrap;font:700 clamp(16px,4.6vw,20px)/1.4 "Bai Jamjuree",sans-serif}
+@media(min-width:900px){#btop .in{grid-template-columns:1fr 1.05fr;align-items:center}#box{grid-column:2;grid-row:1/span 4}}
+#box{display:block;width:100%;max-width:520px;margin:auto;touch-action:manipulation}
+#box text{font:600 14px "IBM Plex Sans Thai",Loma,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}#box .deco{fill:none;stroke:var(--trace);stroke-width:1.5;opacity:.55}#box .hole{fill:var(--mask);stroke:var(--gold);stroke-width:3.5}
+#box g[data-p]{cursor:pointer}#box .a{fill:#fff;stroke:#fff;stroke-width:2}#box .on text{fill:#11131c}#box .d{fill:none;stroke:#8f96ad;stroke-width:1.6;pointer-events:none}
+#box .off .a{fill:var(--mask2);stroke-width:1.5;stroke-dasharray:5 4}#box .off .d{display:none}#box .bad .a{fill:#ffd7d3;stroke:#ff5145;stroke-width:3}
+#bmain .in{display:grid;gap:40px 56px}@media(min-width:900px){#bmain .in{grid-template-columns:1.45fr 1fr}#bcheck{position:sticky;top:76px;align-self:start}}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px max(-4.5vw,-16px) 6px;padding:4px max(4.5vw,16px);scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:22px;background:none;font-weight:500}.chips button[aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:last-child{border-bottom:1px solid var(--line)}
+.slot .p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;border:0;background:none;padding:0;min-height:48px;line-height:1.45}
+.slot .p>*{grid-column:1}.slot .p strong{overflow-wrap:anywhere;font-weight:600}.slot .p b{grid-column:2;grid-row:1/span 3;align-self:center;font:700 20px "Bai Jamjuree",sans-serif;text-align:right;white-space:nowrap}
+.slot .p.e{border:1.5px dashed var(--mut);border-radius:6px;padding:8px 14px;font-weight:600;align-content:center;color:var(--act)}
+.slot.bad .cat{color:var(--bad);font-weight:600}
+.slot .m{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.duo{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}.duo button{border:0;background:none;min-height:42px;padding:4px 9px;font-size:14px;font-weight:500;line-height:1.3}.duo button[aria-pressed=true]{background:var(--act);color:var(--actink)}
+.slot .m input{width:118px;min-height:44px}.slot .m a{min-height:44px;display:flex;align-items:center;font-size:14px}
+.mini{min-height:44px;min-width:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:14px;font-weight:500}
+.qty{display:flex;align-items:center;gap:8px}.qty output{font:700 19px "Bai Jamjuree",sans-serif;min-width:20px;text-align:center}
+#sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 0;font-weight:600}#sumrow b{font:700 28px/1.2 "Bai Jamjuree",sans-serif}
+#issues{list-style:none;margin:12px 0 20px;padding:0}#issues li{padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:74px 1fr;gap:10px}
+#issues b{font-size:14px;line-height:1.8;font-weight:600}#issues .bad b{color:var(--bad)}#issues .good b{color:var(--ok)}#issues .info{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<div id="v-build" hidden>
+<header id="btop" class="band mask"><div class="in">
+  <div><h1>จัดสเปคคอมประกอบ</h1><div class="big n"><span id="bp">0</span><small>บาท<br><span id="bpt"></span></small></div></div>
+  <p id="bsum" role="status"></p>
+  <svg id="box" viewBox="0 0 360 330" role="group" aria-label="เมนบอร์ด แตะช่องเพื่อเลือกชิ้นส่วน"></svg>
+  <dl id="bstat"><div><dt>กินไฟสูงสุด</dt><dd id="bw"></dd></div><div><dt>ค่าไฟต่อเดือน</dt><dd id="bb"></dd></div><div><dt>เครื่อง + ไฟ 3 ปี</dt><dd id="b3"></dd></div></dl>
+</div></header>
+<div id="bmain" class="band"><div class="in">
+  <section><h2>รายการชิ้นส่วน</h2><span class="hint">เริ่มจากชุดตัวอย่างแล้วเปลี่ยนทีละชิ้น ราคาที่มี ~ เป็นราคาประมาณ</span><div id="pre" class="chips"></div><div id="slots"></div><div id="sumrow"></div></section>
+  <section id="bcheck"><h2>ใส่ด้วยกันได้ไหม</h2><ul id="issues"></ul>
+    <div class="acts"><button type="button" class="btn" id="use-build">คิดค่าไฟของสเปคนี้</button><button type="button" class="btn alt" id="copy-build">คัดลอกใบราคา</button><button type="button" class="btn alt" id="clear-build">ล้างสเปค</button></div></section>
+</div></div>
+</div>
+
+<!-- ================= ราคาอุปกรณ์ ================= -->
+<style>
+#ptop{padding-bottom:18px}#ptop p{max-width:60ch;color:#e3e8ff;margin-top:6px}
+#ptop .chips{margin-bottom:0}#ptop .chips button{color:#fff;border-color:var(--trace)}#ptop .chips button[aria-pressed=true]{background:#fff;color:#1537c8;border-color:#fff}
+.tools{display:grid;gap:10px;grid-template-columns:1fr 1fr}.tools input[type=search]{grid-column:1/-1}
+@media(min-width:760px){.tools{grid-template-columns:2fr 1fr 1fr}.tools input[type=search]{grid-column:auto}}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 4px;font-size:14px;color:var(--mut)}.key i{display:inline-block;width:14px;height:10px;margin-right:6px}
+.mix{display:flex;height:9px;margin-top:8px;grid-column:1/-1}.mix i{background:var(--act)}.mix u{background:var(--gold)}.key i.w{background:var(--act)}.key i.e{background:var(--gold)}
+#cat details{border-bottom:1px solid var(--line)}
+#cat summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:13px 0;cursor:pointer;list-style:none;line-height:1.45}#cat summary::-webkit-details-marker{display:none}
+#cat summary strong{overflow-wrap:anywhere;font-weight:600}#cat .pr{grid-column:2;grid-row:1/span 2;text-align:right;font:700 19px/1.35 "Bai Jamjuree",sans-serif;white-space:nowrap}#cat .pr small{display:block;font:500 14px/1.4 "IBM Plex Sans Thai",sans-serif}
+#cat .more{padding:0 0 16px;display:grid;gap:10px}#cat .more p{font-size:15px}
+@media(min-width:900px){#cat summary{padding:14px 0}}
+#news>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}#news strong{overflow-wrap:anywhere;line-height:1.4;display:block;font-weight:600}
+#upd .hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+</style>
+<div id="v-price" hidden>
+<header id="ptop" class="band mask"><div class="in"><h1>ราคาอุปกรณ์คอม</h1><p id="pinfo">กำลังโหลดราคา</p><div id="pcat" class="chips" role="group" aria-label="หมวด"></div></div></header>
+<div class="band"><div class="in">
+  <div class="tools"><input type="search" id="cq" placeholder="ค้นหารุ่น เช่น i5-4590, RTX 3060" aria-label="ค้นหารุ่น" autocomplete="off"><select id="cc" aria-label="สภาพสินค้า"><option value="">มือหนึ่งและมือสอง</option><option value="n">มีมือหนึ่งขาย</option><option value="u">รุ่นเก่า มือสองเท่านั้น</option></select><select id="cs" aria-label="เรียงตาม"><option value="new">ใหม่สุดก่อน</option><option value="cheap">ถูกสุดก่อน</option><option value="dear">แพงสุดก่อน</option><option value="tco">ราคา + ค่าไฟ 3 ปี</option></select></div>
+  <div id="key" class="key"></div><div id="cat"></div>
+</div></div>
+<div id="upd" class="band" style="background:var(--field)"><div class="in">
+  <div class="hd"><div><h2>ชิ้นส่วนมาใหม่</h2><p class="hint" id="ustat" role="status">กำลังโหลดรายการชิ้นส่วน</p></div><button type="button" class="btn alt" id="chk">เช็คตอนนี้</button></div>
+  <div id="news"></div>
+</div></div>
+</div>
+
+<!-- ================= ที่บันทึก ================= -->
+<style>
+#saveform{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}#saveform input{flex:1 1 220px;width:auto}
+#list .sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}#list strong{overflow-wrap:anywhere;font-weight:600}
+#list .sv p{grid-column:1/-1}
+</style>
+<div id="v-saved" hidden>
+<header class="band mask"><div class="in"><h1>บันทึกและเทียบสเปค</h1><p style="color:#e3e8ff;margin-top:6px">เก็บไว้ในเครื่องนี้ เทียบค่าไฟกับราคาเครื่องได้ทุกชุด</p></div></header>
+<div class="band"><div class="in">
+  <h2>บันทึกชุดที่กำลังทำ</h2>
+  <div class="seg" style="margin-top:14px;max-width:560px"><label><input type="radio" name="sk" id="sk-cost" value="cost" checked>จากหน้าค่าไฟ</label><label><input type="radio" name="sk" id="sk-build" value="build">จากหน้าจัดสเปค</label></div>
+  <p class="hint" id="skh" style="margin-top:8px"></p>
+  <form id="saveform"><input type="text" id="name" maxlength="40" placeholder="ตั้งชื่อ เช่น เครื่องเล่นเกม" aria-label="ชื่อสเปค" autocomplete="off"><button class="btn">บันทึกสเปคนี้</button><button type="button" class="btn alt" id="copy">คัดลอกสรุปค่าไฟ</button></form>
+  <div id="list"></div>
+</div></div>
+<div id="inst" class="band" style="background:var(--field)"><div class="in">
+<h2>ติดตั้งลงมือถือ</h2>
+<p id="ios"><b>iPhone / iPad:</b> เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"</p>
+<p id="and"><b>Android:</b> เปิดหน้านี้ใน Chrome แตะปุ่มด้านล่าง หรือเมนูจุดสามจุด แล้วเลือก "ติดตั้งแอป"</p>
+<button class="btn" id="go" type="button" style="margin-top:12px" hidden>ติดตั้งแอป</button>
+</div></div>
+</div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line)}footer li{margin-bottom:6px}footer ul{padding-left:20px;margin:12px 0}
+footer a{color:inherit}footer summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+#pk{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}#pk[open]{display:flex;flex-direction:column}#pk::backdrop{background:rgba(6,12,40,.6)}
+@media(min-width:760px){#pk{margin:auto;width:760px;height:88vh;border-radius:10px}}
+#pk .h{padding:max(12px,env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}#pk .h>div{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#pk label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:500}#pk input[type=checkbox]{width:22px;height:22px;accent-color:var(--act)}
+#pkl{overflow:auto;flex:1;padding:0 16px 24px;overscroll-behavior:contain}
+#pkl>button.o{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;line-height:1.45}#pkl strong{overflow-wrap:anywhere;font-weight:600}#pkl .no{color:var(--bad)}
+#pkl .o>*{grid-column:1}#pkl .o .pr{grid-column:2;grid-row:1/span 3;text-align:right;font:700 17px/1.4 "Bai Jamjuree",sans-serif;white-space:nowrap}#pkl .pr small{display:block;font:500 14px/1.4 "IBM Plex Sans Thai",sans-serif}
+.tag{font-size:13px;font-weight:600;background:var(--gold);color:#11131c;border-radius:3px;padding:0 6px;margin-left:6px;white-space:nowrap}
+#toast{border:1px solid #5a6078;position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#11131c;color:#fff;border-radius:6px;padding:8px 14px;display:flex;align-items:center;gap:12px;min-height:46px}#toast:empty{display:none}#toast button{background:none;border:0;color:var(--gold);font-weight:600;min-height:36px;white-space:nowrap}
+@media(min-width:900px){#toast{bottom:24px}}
+</style>
+<footer class="band"><div class="in">
+  <details open><summary>ตัวเลขมาจากไหน</summary>
+  <ul>
+    <li id="psrc">ราคาอุปกรณ์รวบรวมเมื่อ 25 ธ.ค. 2569</li>
+    <li>ราคาการ์ดจอ แรม และ SSD ขึ้นลงเร็วมากในช่วงนี้ เช็คกับร้านอีกครั้งก่อนซื้อ ราคามือสองขึ้นกับสภาพและประกัน</li>
+    <li>อัตราไฟบ้านเริ่มบิล ก.ย. 2569: หน่วยที่ 1–200 ไม่เกิน 3.0000 บาท, 201–400 คิด 4.1584 บาท, 401 ขึ้นไป 4.3583 บาท (<a href="https://www.posttoday.com/pr-news/pr-news/748675">ข่าวประชาสัมพันธ์ MEA</a>)</li>
+    <li>ค่า Ft บ้านอยู่อาศัย 16.23 สตางค์ ใช้ถึง เม.ย. 2570 (<a href="https://www.pptvhd36.com/news/Wealth/288051">มติ กกพ.</a>) งวดใหม่แก้เองได้ในช่องค่า Ft</li>
+    <li>คิดเฉพาะส่วนที่คอมทำให้บิลเพิ่มขึ้น จึงไม่รวมค่าบริการรายเดือน และไม่รองรับมิเตอร์ TOU</li>
+    <li>วัตต์เป็นค่าประมาณจากสเปคผู้ผลิตและผลทดสอบทั่วไป โหมดเกมคิดการ์ดจอที่ 90% ของ TGP ของจริงต่างได้ราว 20–30% อยากได้ค่าตรงให้ใช้ปลั๊กวัดไฟ</li>
+    <li>ข้อมูลชิ้นส่วนรุ่นปัจจุบันจาก <a href="https://github.com/buildcores/buildcores-open-db">BuildCores OpenDB</a> สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> ใช้ได้เฉพาะงานที่ไม่หารายได้ แอปนี้คัดและย่อข้อมูลลง ส่วนรุ่นเก่าใส่เพิ่มเอง ข้อมูลอาจผิดได้ เช็คสเปคจากผู้ผลิตก่อนซื้อ</li>
+  </ul></details>
+  <button class="btn alt" id="reset" type="button">เริ่มใหม่ทั้งหมด</button>
+</div></footer>
+<dialog id="pk" aria-labelledby="pkt"><div class="h"><div><h2 id="pkt"></h2><button type="button" class="mini" id="pkx">ปิด</button></div><input type="search" id="pkq" autocomplete="off" aria-label="ค้นหาชิ้นส่วน"><div><select id="pkf" aria-label="กรอง"></select><select id="pks" aria-label="เรียงตาม"><option value="new">ใหม่สุด</option><option value="cheap">ถูกสุด</option><option value="dear">แพงสุด</option></select></div><label id="pkcl"><input type="checkbox" id="pkc" checked>เฉพาะที่ใส่กับชิ้นที่เลือกแล้วได้</label></div><div id="pkl"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="parts-lib.js"></script>
+<script src="price-lib.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const i=document.getElementById('inst'),g=document.getElementById('go');let p;
+if(window.claude||matchMedia('(display-mode: standalone)').matches||navigator.standalone)i.hidden=true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),an=/Android/.test(navigator.userAgent);
+if(ios)document.getElementById('and').hidden=true;if(an)document.getElementById('ios').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;g.hidden=false});
+addEventListener('appinstalled',()=>i.hidden=true);
+g.addEventListener('click',async()=>{if(!p)return;p.prompt();await p.userChoice;p=null;g.hidden=true});
+if('serviceWorker'in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
